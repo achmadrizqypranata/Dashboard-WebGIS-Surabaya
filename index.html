@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard WebGIS Pemerintahan Kota Surabaya</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link to external CSS file -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="flex justify-between items-center">
+            <div class="text-xl font-bold flex items-center">
+                <img src="images/surabaya.png" alt="Logo Surabaya" class="h-10 w-10 mr-3">
+                Dashboard WebGIS Pemerintahan Kota Surabaya
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul class="menu" id="menu">
+                <li><a href="#"><i class="fas fa-home mr-1"></i> Home</a></li>
+                <li><a href="#map-section"><i class="fas fa-map mr-1"></i> Peta</a></li>
+                <li><a href="#stats-section"><i class="fas fa-chart-bar mr-1"></i> Statistik</a></li>
+                <li><a href="#data-section"><i class="fas fa-table mr-1"></i> Data</a></li>
+                <li><a href="https://instagram.com/norky__p" target="_blank"><i class="fab fa-instagram mr-1"></i> Kontak</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Statistics Cards -->
+    <div class="container mx-auto mt-6 px-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Total Kantor</p>
+                        <p class="stat-number">194</p>
+                    </div>
+                    <i class="fas fa-building text-4xl text-purple-400"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Kantor Gubernur</p>
+                        <p class="stat-number">1</p>
+                    </div>
+                    <img src="images/kantorgubernur.png" alt="Kantor Gubernur" class="h-12 w-12 object-contain">
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Kantor Walikota</p>
+                        <p class="stat-number">1</p>
+                    </div>
+                    <img src="images/kantorwalikota.png" alt="Kantor Walikota" class="h-12 w-12 object-contain">
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Kantor Camat</p>
+                        <p class="stat-number">28</p>
+                    </div>
+                    <img src="images/kantorcamat.png" alt="Kantor Camat" class="h-12 w-12 object-contain">
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Kantor Lurah</p>
+                        <p class="stat-number">164</p>
+                    </div>
+                    <img src="images/kantorlurah.png" alt="Kantor Lurah" class="h-12 w-12 object-contain">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4">
+        <!-- Map and Charts Section -->
+        <div id="map-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Interactive Map -->
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="section-title">
+                    <i class="fas fa-map-marked-alt mr-2"></i>Peta Interaktif
+                </h2>
+                <iframe src="https://achmadrizqypranata.github.io/webgis-surabaya/" 
+                        class="w-full h-96 border rounded-lg"
+                        allowfullscreen></iframe>
+                <p class="text-sm text-gray-600 mt-2">
+                    <i class="fas fa-info-circle"></i> Klik pada peta untuk melihat detail lokasi kantor pemerintahan
+                </p>
+            </div>
+
+            <!-- Pie Chart -->
+            <div id="stats-section" class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-pie mr-2"></i>Distribusi Kantor Pemerintahan
+                </h2>
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart Section -->
+        <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+            <h2 class="section-title">
+                <i class="fas fa-chart-bar mr-2"></i>Jumlah Kelurahan per Kecamatan
+            </h2>
+            <div style="height: 400px; position: relative;">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <div id="data-section" class="bg-white p-4 rounded-lg shadow-md mb-6">
+            <h2 class="section-title">
+                <i class="fas fa-database mr-2"></i>Data Kantor Pemerintahan
+            </h2>
+            
+            <!-- Search and Filter -->
+            <div class="mb-4 flex flex-col md:flex-row gap-4">
+                <input type="text" 
+                       id="searchInput" 
+                       placeholder="Cari nama kantor..." 
+                       class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                
+                <select id="filterType" 
+                        class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600">
+                    <option value="">Semua Tipe</option>
+                    <option value="7">Kantor Gubernur</option>
+                    <option value="8">Kantor Walikota</option>
+                    <option value="9">Kantor Camat</option>
+                    <option value="10">Kantor Lurah</option>
+                </select>
+            </div>
+            
+            <!-- Data Table -->
+            <div class="table-container border rounded-lg">
+                <table class="w-full">
+                    <thead class="bg-purple-600 text-white sticky top-0">
+                        <tr>
+                            <th class="px-4 py-3 text-left">No</th>
+                            <th class="px-4 py-3 text-left">Nama Kantor</th>
+                            <th class="px-4 py-3 text-left">Tipe</th>
+                            <th class="px-4 py-3 text-left">Kode</th>
+                            <th class="px-4 py-3 text-left">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Table content will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="section-title">
+                    <i class="fas fa-list-check mr-2"></i>Daftar Kecamatan
+                </h2>
+                <div class="grid grid-cols-2 gap-2 text-sm" id="kecamatanList">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="section-title">
+                    <i class="fas fa-info-circle mr-2"></i>Informasi Sistem
+                </h2>
+                <div class="space-y-2">
+                    <p class="text-sm"><i class="fas fa-database mr-2 text-purple-600"></i><strong>Sumber Data:</strong> Indonesia Geospasial</p>
+                    <p class="text-sm"><i class="fas fa-calendar mr-2 text-purple-600"></i><strong>Update Terakhir:</strong> <span id="updateDate"></span></p>
+                    <p class="text-sm"><i class="fas fa-code mr-2 text-purple-600"></i><strong>Teknologi:</strong> Leaflet, Chart.js, Tailwind CSS</p>
+                    <p class="text-sm"><i class="fas fa-map-pin mr-2 text-purple-600"></i><strong>Cakupan:</strong> Seluruh Kota Surabaya</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-10">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 Dashboard WebGIS Pemerintahan Kota Surabaya. All rights reserved.</p>
+            <p class="mt-2 text-sm">Developed by Achmad Rizqy Pranata</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data from Excel file
+        const officeData = {
+            gubernur: 1,
+            walikota: 1,
+            camat: 28,
+            lurah: 164
+        };
+
+        const kecamatanData = [
+            { name: "ASEMROWO", kelurahan: 2 },
+            { name: "BUBUTAN", kelurahan: 5 },
+            { name: "TANDES", kelurahan: 6 },
+            { name: "SUKOMANUNGGAL", kelurahan: 6 },
+            { name: "DUKUHPAKIS", kelurahan: 4 },
+            { name: "SAWAHAN", kelurahan: 6 },
+            { name: "TEGALSARI", kelurahan: 5 },
+            { name: "WONOKROMO", kelurahan: 6 },
+            { name: "LAKARSANTRI", kelurahan: 6 },
+            { name: "WIYUNG", kelurahan: 5 },
+            { name: "GENTENG", kelurahan: 5 },
+            { name: "SIMOKERTO", kelurahan: 5 },
+            { name: "PABEAN CANTIAN", kelurahan: 5 },
+            { name: "SEMAMPIR", kelurahan: 5 },
+            { name: "KREMBANGAN", kelurahan: 5 },
+            { name: "KENJERAN", kelurahan: 4 },
+            { name: "BULAK", kelurahan: 4 },
+            { name: "TAMBAKSARI", kelurahan: 8 },
+            { name: "GUBENG", kelurahan: 6 },
+            { name: "RUNGKUT", kelurahan: 6 },
+            { name: "TENGGILIS MEJOYO", kelurahan: 4 },
+            { name: "GUNUNG ANYAR", kelurahan: 4 },
+            { name: "SUKOLILO", kelurahan: 7 },
+            { name: "MULYOREJO", kelurahan: 6 },
+            { name: "GAYUNGAN", kelurahan: 4 },
+            { name: "WONOCOLO", kelurahan: 5 },
+            { name: "JAMBANGAN", kelurahan: 4 },
+            { name: "KARANGPILANG", kelurahan: 4 }
+        ];
+
+        // Sample table data
+        const tableData = [
+            { name: "KANTOR GUBERNUR JAWA TIMUR", type: 7, code: "GD0020", status: "Aktif" },
+            { name: "KANTOR WALIKOTA SURABAYA", type: 8, code: "GD0020", status: "Aktif" },
+            { name: "KANTOR CAMAT ASEMROWO", type: 9, code: "GD0020", status: "Aktif" },
+            { name: "KANTOR CAMAT BUBUTAN", type: 9, code: "GD0020", status: "Aktif" },
+            { name: "KANTOR CAMAT TANDES", type: 9, code: "GD0020", status: "Aktif" },
+            // Add more data as needed
+        ];
+
+        // Initialize Pie Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        let currentChartType = 'pie';
+        let pieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Kantor Gubernur', 'Kantor Walikota', 'Kantor Camat', 'Kantor Lurah'],
+                datasets: [{
+                    data: [officeData.gubernur, officeData.walikota, officeData.camat, officeData.lurah],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 159, 64, 0.8)',
+                        'rgba(255, 99, 132, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += context.parsed + ' kantor';
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                label += ' (' + percentage + '%)';
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Initialize Bar Chart for Kecamatan
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        const barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: kecamatanData.map(k => k.name),
+                datasets: [{
+                    label: 'Jumlah Kelurahan',
+                    data: kecamatanData.map(k => k.kelurahan),
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                }
+            }
+        });
+
+        // Function to change chart type
+        function changeChartType() {
+            currentChartType = currentChartType === 'pie' ? 'doughnut' : 'pie';
+            pieChart.destroy();
+            pieChart = new Chart(pieCtx, {
+                type: currentChartType,
+                data: {
+                    labels: ['Kantor Gubernur', 'Kantor Walikota', 'Kantor Camat', 'Kantor Lurah'],
+                    datasets: [{
+                        data: [officeData.gubernur, officeData.walikota, officeData.camat, officeData.lurah],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(255, 159, 64, 0.8)',
+                            'rgba(255, 99, 132, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Populate table
+        function populateTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            const typeNames = {
+                7: 'Kantor Gubernur',
+                8: 'Kantor Walikota',
+                9: 'Kantor Camat',
+                10: 'Kantor Lurah'
+            };
+            
+            data.forEach((item, index) => {
+                const row = `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="px-4 py-2">${index + 1}</td>
+                        <td class="px-4 py-2">${item.name}</td>
+                        <td class="px-4 py-2">
+                            <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">
+                                ${typeNames[item.type]}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2">${item.code}</td>
+                        <td class="px-4 py-2">
+                            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">
+                                ${item.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // Search and filter functionality
+        document.getElementById('searchInput').addEventListener('input', filterTable);
+        document.getElementById('filterType').addEventListener('change', filterTable);
+
+        function filterTable() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            
+            let filteredData = tableData;
+            
+            if (filterType) {
+                filteredData = filteredData.filter(item => item.type == filterType);
+            }
+            
+            if (searchTerm) {
+                filteredData = filteredData.filter(item => 
+                    item.name.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            populateTable(filteredData);
+        }
+
+        // Populate Kecamatan list
+        function populateKecamatanList() {
+            const listContainer = document.getElementById('kecamatanList');
+            kecamatanData.forEach(kec => {
+                const item = `
+                    <div class="flex justify-between items-center p-2 bg-gray-50 rounded hover:bg-purple-50 transition">
+                        <span class="font-medium">${kec.name}</span>
+                        <span class="bg-purple-600 text-white px-2 py-1 rounded text-xs">${kec.kelurahan}</span>
+                    </div>
+                `;
+                listContainer.innerHTML += item;
+            });
+        }
+
+        // Toggle menu for mobile
+        function toggleMenu() {
+            const menu = document.getElementById('menu');
+            menu.classList.toggle('active');
+        }
+
+        // Set update date
+        document.getElementById('updateDate').textContent = new Date().toLocaleDateString('id-ID', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            populateTable(tableData);
+            populateKecamatanList();
+        });
+    </script>
+</body>
+
+</html>
